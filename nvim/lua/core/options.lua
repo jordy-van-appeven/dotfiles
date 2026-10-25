@@ -26,6 +26,7 @@ vim.opt.termguicolors = true
 vim.opt.background = "dark"
 vim.opt.signcolumn = "yes"
 vim.opt.cmdheight = 1
+vim.o.winborder = "rounded"
 
 -- Global status line
 vim.opt.laststatus = 3

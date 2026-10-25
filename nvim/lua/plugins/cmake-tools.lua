@@ -10,8 +10,13 @@ local cmake_tools_config = function()
         --       ${kitGenerator}
         --       ${variant:xx}
         cmake_build_directory = "cmake-build-${variant:buildType}", -- this is used to specify generate directory for cmake, allows macro expansion, relative to vim.loop.cwd()
-        cmake_soft_link_compile_commands = false,                   -- this will automatically make a soft link from compile commands file to project root dir
-        cmake_compile_commands_from_lsp = true,                     -- this will automatically set compile commands file location using lsp, to use it, please set `cmake_soft_link_compile_commands` to false
+      cmake_compile_commands_options = {
+        action = "lsp",   -- available options: soft_link, copy, lsp, none
+                          -- soft_link: this will automatically make a soft link from compile commands file to target
+                          -- copy:      this will automatically copy compile commands file to target
+                          -- lsp:       this will automatically set compile commands file location using lsp
+                          -- none:      this will make this option ignored
+        },
         cmake_kits_path = nil,                                      -- this is used to specify global cmake kits path, see CMakeKits for detailed usage
         cmake_variants_message = {
             short = { show = true },                                -- whether to show short message
@@ -31,19 +36,14 @@ local cmake_tools_config = function()
             default_opts = {   -- a list of default and possible values for executors
                 overseer = {
                     new_task_opts = {
-                        strategy = {
-                            "terminal",
-                            direction = "horizontal",
-                            auto_scroll = true,
-                            quit_on_exit = "success"
-                        },
+                        strategy = {"jobstart", use_terminal = true},
                         components = { { "on_output_quickfix", items_only = true, open_on_match = false, tail = true }, "default" },
                     }, -- options to pass into the `overseer.new_task` command
-                    -- on_new_task = function(task)
-                    --     require("overseer").open(
-                    --         { enter = false, direction = "bottom" }
-                    --     )
-                    -- end, -- a function that gets overseer.Task when it is created, before calling `task:start`
+                    on_new_task = function(task)
+                        require("overseer").open(
+                            { enter = false, direction = "bottom" }
+                        )
+                    end, -- a function that gets overseer.Task when it is created, before calling `task:start`
                 },
             },
         },
@@ -53,12 +53,7 @@ local cmake_tools_config = function()
             default_opts = {   -- a list of default and possible values for runners
                 overseer = {
                     new_task_opts = {
-                        strategy = {
-                            "terminal",
-                            direction = "horizontal",
-                            auto_scroll = true,
-                            quit_on_exit = "success"
-                        }
+                        strategy = {"jobstart", use_terminal = true},
                     },   -- options to pass into the `overseer.new_task` command
                     on_new_task = function(task)
                     end, -- a function that gets overseer.Task when it is created, before calling `task:start`

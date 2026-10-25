@@ -1,150 +1,150 @@
 local config_function = function()
-    local on_attach = function(_, bufnr)
-        local opts = { noremap = true, silent = true }
-        opts.buffer = bufnr
+	local on_attach = function(_, bufnr)
+		local opts = { noremap = true, silent = true }
+		opts.buffer = bufnr
 
 		-- Set keybinds
 		opts.desc = "Show LSP references"
-        vim.keymap.set("n", "gr", function()
+		vim.keymap.set("n", "gr", function()
 			require("telescope.builtin").lsp_references({
 				show_line = false,
 			})
-        end, opts)
+		end, opts)
 
-        opts.desc = "Go to declaration"
-        vim.keymap.set("n", "gd", vim.lsp.buf.declaration, opts)
+		opts.desc = "Go to declaration"
+		vim.keymap.set("n", "gd", vim.lsp.buf.declaration, opts)
 
-        opts.desc = "Show LSP definitions"
-        vim.keymap.set("n", "gD", "<cmd>Telescope lsp_definitions<CR>", opts)
+		opts.desc = "Show LSP definitions"
+		vim.keymap.set("n", "gD", "<cmd>Telescope lsp_definitions<CR>", opts)
 
-        opts.desc = "Show LSP implementations"
-        vim.keymap.set("n", "gI", "<cmd>Telescope lsp_implementations<CR>", opts)
+		opts.desc = "Show LSP implementations"
+		vim.keymap.set("n", "gI", "<cmd>Telescope lsp_implementations<CR>", opts)
 
-        opts.desc = "Show LSP type definitions"
-        vim.keymap.set("n", "gt", "<cmd>Telescope lsp_type_definitions<CR>", opts)
+		opts.desc = "Show LSP type definitions"
+		vim.keymap.set("n", "gt", "<cmd>Telescope lsp_type_definitions<CR>", opts)
 
-        opts.desc = "Smart rename"
-        vim.keymap.set("n", "<leader>r", vim.lsp.buf.rename, opts)
+		opts.desc = "Smart rename"
+		vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
 
-        -- opts.desc = "Show all diagnostics"
-        -- vim.keymap.set("n", "<leader>D", "<cmd>Telescope diagnostics<CR>", opts)
-        --
-        -- opts.desc = "Show buffer diagnostics"
-        -- vim.keymap.set("n", "<leader>d", "<cmd>Telescope diagnostics bufnr=0<CR>", opts)
+		-- opts.desc = "Show all diagnostics"
+		-- vim.keymap.set("n", "<leader>D", "<cmd>Telescope diagnostics<CR>", opts)
+		--
+		-- opts.desc = "Show buffer diagnostics"
+		-- vim.keymap.set("n", "<leader>d", "<cmd>Telescope diagnostics bufnr=0<CR>", opts)
 
-        opts.desc = "Show line diagnostics"
-        vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, opts)
+		opts.desc = "Show line diagnostics"
+		vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, opts)
 
-        -- Diagnostics
-        local next_diagnostic = require("nvim-next.integrations").diagnostic()
+		-- Diagnostics (repeatable with ; and ,)
+		local repeat_move = require("nvim-treesitter-textobjects.repeatable_move")
+		local diagnostic_move = repeat_move.make_repeatable_move(function(move_opts)
+			vim.diagnostic.jump({
+				count = (move_opts.forward and 1 or -1) * vim.v.count1,
+				severity = { min = vim.diagnostic.severity.HINT },
+				on_jump = function(_, buf)
+					vim.diagnostic.open_float({ bufnr = buf, scope = "cursor", focus = false })
+				end,
+			})
+		end)
 
-		vim.keymap.set(
-			"n",
-			"[d",
-            next_diagnostic.goto_prev({ severity = { min = vim.diagnostic.severity.HINT } }),
-			{ desc = "previous diagnostic" }
-		)
+		opts.desc = "Previous diagnostic"
+		vim.keymap.set("n", "[d", function()
+			diagnostic_move({ forward = false })
+		end, opts)
 
-		vim.keymap.set(
-			"n",
-			"]d",
-			next_diagnostic.goto_next({ severity = { min = vim.diagnostic.severity.HINT } }),
-			{ desc = "next diagnostic" }
-		)
+		opts.desc = "Next diagnostic"
+		vim.keymap.set("n", "]d", function()
+			diagnostic_move({ forward = true })
+		end, opts)
 
-        opts.desc = "See available code actions"
-        vim.keymap.set({ "n", "v" }, "<leader>ga", vim.lsp.buf.code_action, opts)
+		opts.desc = "See available code actions"
+		vim.keymap.set({ "n", "v" }, "<leader>ga", vim.lsp.buf.code_action, opts)
 
-        opts.desc = "Show signature info popup"
-        vim.keymap.set({ "n", "i" }, "<M-Space>", vim.lsp.buf.signature_help, opts)
+		opts.desc = "Show signature info popup"
+		vim.keymap.set({ "n", "i" }, "<M-Space>", vim.lsp.buf.signature_help, opts)
 
-        opts.desc = "Show documentation for what is under cursor"
-        vim.keymap.set({ "n" }, "gi", vim.lsp.buf.hover, opts)
+		opts.desc = "Show documentation for what is under cursor"
+		vim.keymap.set({ "n" }, "gi", vim.lsp.buf.hover, opts)
 
-        -- Formatting now done by 'conform.lua'
-        -- opts.desc = "Format file"
-        -- vim.keymap.set({ "n", "v" }, "<leader>gf", function()
-        --     vim.lsp.buf.format { async = true }
-        -- end, opts)
+		-- Formatting now done by 'conform.lua'
+		-- opts.desc = "Format file"
+		-- vim.keymap.set({ "n", "v" }, "<leader>gf", function()
+		--     vim.lsp.buf.format { async = true }
+		-- end, opts)
 
-        opts.desc = "Restart LSP"
-        vim.keymap.set("n", "<leader>rs", ":LspRestart<CR>", opts)
-    end
+		opts.desc = "Restart LSP"
+        vim.keymap.set("n", "<leader>rs", "<cmd>lsp restart<cr>", opts)
+	end
 
-    -- Diagnostics
-    vim.diagnostic.config({
-        float = {
+	-- Diagnostics
+	vim.diagnostic.config({
+		float = {
 			border = "rounded",
 			source = "always",
-        },
-        severity_sort = true,
-        signs = true,
+		},
+		severity_sort = true,
+		signs = true,
 		underline = true,
-        update_in_insert = true,
-        virtual_text = false,
+		update_in_insert = true,
+		virtual_text = false,
+	})
+
+	-- Change the Diagnostic symbols in the sign column (gutter)
+    vim.diagnostic.config({
+        signs = {
+            text = {
+                [vim.diagnostic.severity.ERROR] = " ",
+                [vim.diagnostic.severity.WARN]  = " ",
+                [vim.diagnostic.severity.HINT]  = "󰠠 ",
+                [vim.diagnostic.severity.INFO]  = " ",
+            },
+        },
     })
 
-    -- Change the Diagnostic symbols in the sign column (gutter)
-    local sign = function(opts)
-        vim.fn.sign_define(opts.name, {
-            texthl = opts.name,
-            text = opts.text,
-			numhl = "",
-        })
-    end
+	-- Used to enable autocompletion (assign to every lsp server config)
+	local cmp_nvim_lsp = require("cmp_nvim_lsp")
+	local capabilities = cmp_nvim_lsp.default_capabilities()
 
-	sign({ name = "DiagnosticSignError", text = " " })
-	sign({ name = "DiagnosticSignWarn", text = " " })
-	sign({ name = "DiagnosticSignHint", text = "󰠠 " })
-	sign({ name = "DiagnosticSignInfo", text = " " })
+	-- Set LSP servers
+	vim.lsp.config("bashls", {
+		capabilities = capabilities,
+		on_attach = on_attach,
+	})
 
-    -- Set borders
-	vim.lsp.handlers["textDocument/hover"] = vim.lsp.with(vim.lsp.handlers.hover, { border = "rounded" })
+	vim.lsp.config("clangd", {
+		capabilities = capabilities,
+		on_attach = on_attach,
+		filetypes = { "c", "cpp", "tpp", "objc", "objcpp", "cuda", "proto" },
 
-	vim.lsp.handlers["textDocument/signatureHelp"] =
-		vim.lsp.with(vim.lsp.handlers.signature_help, { border = "rounded" })
+		-- Find 'compile_commands.json' within preset build directory
+        before_init = function(params, _)
+        local build_dir = require("cmake-tools").get_build_directory()
+        if not build_dir then return end
 
-    -- Used to enable autocompletion (assign to every lsp server config)
-    local cmp_nvim_lsp = require("cmp_nvim_lsp")
-    local capabilities = cmp_nvim_lsp.default_capabilities()
+        params.initializationOptions = vim.tbl_extend(
+            "force",
+            params.initializationOptions or {},
+            { compilationDatabasePath = tostring(build_dir) }
+        )
+    end,
+	})
 
-    -- Set LSP servers
-    local lspconfig = require("lspconfig")
+	vim.lsp.config("cmake", {
+		capabilities = capabilities,
+		on_attach = on_attach,
+	})
 
-    lspconfig["bashls"].setup({
-        capabilities = capabilities,
-        on_attach = on_attach,
-    })
+	vim.lsp.config("dockerls", {
+		capabilities = capabilities,
+		on_attach = on_attach,
+	})
 
-    lspconfig["clangd"].setup({
-        capabilities = capabilities,
-        on_attach = on_attach,
-        filetypes = { "c", "cpp", "tpp", "objc", "objcpp", "cuda", "proto" },
-        -- Find 'compile_commands.json' within preset build directory
-        on_new_config = function(new_config, _)
-            local status, cmake = pcall(require, "cmake-tools")
-            if status then
-                cmake.clangd_on_new_config(new_config)
-            end
-        end,
-    })
+	vim.lsp.config("jsonls", {
+		capabilities = capabilities,
+		on_attach = on_attach,
+	})
 
-    lspconfig["cmake"].setup({
-        capabilities = capabilities,
-        on_attach = on_attach,
-    })
-
-    lspconfig["dockerls"].setup({
-        capabilities = capabilities,
-        on_attach = on_attach,
-    })
-
-    lspconfig["jsonls"].setup({
-        capabilities = capabilities,
-        on_attach = on_attach,
-    })
-
-	lspconfig["julials"].setup({
+	vim.lsp.config("julials", {
 		capabilities = capabilities,
 		on_attach = on_attach,
 		on_new_config = function(new_config, _)
@@ -155,50 +155,75 @@ local config_function = function()
 		end,
 	})
 
-    -- Configure lua server (with special settings)
-    lspconfig["lua_ls"].setup({
-        capabilities = capabilities,
-        on_attach = on_attach,
-        settings = {     -- Custom settings for lua
-            Lua = {
-                -- Make the language server recognize "vim" global
-                diagnostics = {
-                    globals = { "vim" },
-                },
-                workspace = {
-                    -- Make language server aware of runtime files
-                    library = {
-                        [vim.fn.expand("$VIMRUNTIME/lua")] = true,
-                        [vim.fn.stdpath("config") .. "/lua"] = true,
-                    },
-                },
-            },
-        },
-    })
+	-- Configure lua server (with special settings)
+	vim.lsp.config("lua_ls", {
+		capabilities = capabilities,
+		on_attach = on_attach,
+		settings = { -- Custom settings for lua
+			Lua = {
+				-- Make the language server recognize "vim" global
+				diagnostics = {
+					globals = { "vim" },
+				},
+				workspace = {
+					-- Make language server aware of runtime files
+					library = {
+						[vim.fn.expand("$VIMRUNTIME/lua")] = true,
+						[vim.fn.stdpath("config") .. "/lua"] = true,
+					},
+				},
+			},
+		},
+	})
 
-	lspconfig["basedpyright"].setup({
-        capabilities = capabilities,
-        on_attach = on_attach,
-        settings = {
+	vim.lsp.config("basedpyright", {
+		capabilities = capabilities,
+		on_attach = on_attach,
+		settings = {
 			basedpyright = {
-                analysis = {
+				-- Import sorting is done by ruff
+				disableOrganizeImports = true,
+				analysis = {
 					reportPrivateUsage = false,
 					typeCheckingMode = "basic", -- "basic", "strict", or "off"
 				},
 			},
-        },
-    })
+		},
+	})
 
-    lspconfig["yamlls"].setup({
-        capabilities = capabilities,
-        on_attach = on_attach,
-    })
+	-- Python linting (formatting is done through 'conform.lua')
+	vim.lsp.config("ruff", {
+		capabilities = capabilities,
+		on_attach = function(client, bufnr)
+			-- Leave hover to basedpyright
+			client.server_capabilities.hoverProvider = false
+			on_attach(client, bufnr)
+		end,
+	})
+
+	vim.lsp.config("yamlls", {
+		capabilities = capabilities,
+		on_attach = on_attach,
+	})
+
+	vim.lsp.enable({
+		"basedpyright",
+		"bashls",
+		"clangd",
+		"cmake",
+		"dockerls",
+		"julials",
+		"jsonls",
+		"lua_ls",
+		"ruff",
+		"yamlls",
+	})
 end
 return {
     "neovim/nvim-lspconfig",
     event = { "BufReadPre", "BufNewFile" },
     dependencies = {
-        "ghostbuster91/nvim-next",
+        "nvim-treesitter/nvim-treesitter-textobjects",
         "hrsh7th/cmp-nvim-lsp",
         { "antosha417/nvim-lsp-file-operations", config = true },
     },

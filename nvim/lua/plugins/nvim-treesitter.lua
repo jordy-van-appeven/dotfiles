@@ -1,9 +1,8 @@
 local nvim_treesitter_config = function()
 	require("nvim-dap-repl-highlights").setup()
 
-	local treesitter = require("nvim-treesitter.configs")
-	treesitter.setup({
-		ensure_installed = {
+	require("nvim-treesitter").setup()
+	require("nvim-treesitter").install({
 			"bash",
 			"c",
 			"cmake",
@@ -13,7 +12,6 @@ local nvim_treesitter_config = function()
 			"dap_repl",
 			"dockerfile",
 			"json5",
-			"jsonc",
 			"latex",
 			"lua",
 			"markdown",
@@ -23,21 +21,13 @@ local nvim_treesitter_config = function()
 			"vim",
 			"vimdoc",
 			"yaml",
-		},
+		})
 
-		highlight = {
-			enable = true,
-		},
-		incremental_selection = {
-			enable = true,
-			keymaps = {
-				init_selection = "<C-space>", -- set to `false` to disable one of the mappings
-				node_incremental = "<C-space>",
-				scope_incremental = false,
-				node_decremental = "<bs>",
-			},
-		},
-	})
+    vim.api.nvim_create_autocmd("FileType", {
+        callback = function()
+            pcall(vim.treesitter.start)
+        end,
+    })
 end
 
 return {
@@ -47,6 +37,6 @@ return {
 		"nvim-treesitter/nvim-treesitter-textobjects",
 		"LiadOz/nvim-dap-repl-highlights",
 	},
-	event = { "BufReadPre", "BufNewFile" },
+	lazy = false,
 	config = nvim_treesitter_config,
 }

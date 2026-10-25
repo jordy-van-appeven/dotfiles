@@ -18,7 +18,7 @@ local remote_nvim_config = function()
             -- Do not connect to GitHub at all. Not even to get release information.
             no_github = true,
             -- What path should be looked at to find locally available releases
-            cache_dir = vim.fn.expand("~/.config/nvim/cache"),
+            cache_dir = vim.fn.expand("~/.config/nvim_cache"),
         },
     })
 end

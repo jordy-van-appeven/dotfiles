@@ -1,6 +1,5 @@
 return {
     'stevearc/overseer.nvim',
-    opts = {},
     dependencies = {
         "rcarriga/nvim-notify",
         "stevearc/dressing.nvim",
@@ -38,7 +37,6 @@ return {
             component_aliases = {
                 -- Most tasks are initialized with the default components
                 default = {
-                    { "display_duration", detail_level = 1 },
                     "on_exit_set_status",
                     "on_complete_notify",
                     "on_complete_dispose",

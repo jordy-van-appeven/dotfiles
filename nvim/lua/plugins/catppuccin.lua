@@ -38,13 +38,13 @@ return {
             integrations = {
                 cmp = true,
                 gitsigns = true,
-                nvimtree = true,
-                treesitter = true,
                 notify = true,
+                nvimtree = true,
                 mini = {
                     enabled = true,
                     indentscope_color = "",
                 },
+                treesitter = true,
                 -- For more plugins integrations please scroll down (https://github.com/catppuccin/nvim#integrations)
             },
         })

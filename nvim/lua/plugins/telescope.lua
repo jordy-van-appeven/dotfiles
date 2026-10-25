@@ -52,7 +52,6 @@ end
 
 return {
     "nvim-telescope/telescope.nvim",
-    tag = '0.1.6',
     dependencies = {
         "BurntSushi/ripgrep",
         "davvid/telescope-git-grep.nvim",

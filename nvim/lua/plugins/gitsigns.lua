@@ -10,7 +10,7 @@ local gitsigns_config = function()
         },
         -- Toggle with ':Gitsigns toggle_signs'
         signcolumn           = true,
-        _signs_staged_enable = true,
+        signs_staged_enable = true,
         watch_gitdir         = {
             follow_files = true
         },
@@ -28,21 +28,6 @@ local gitsigns_config = function()
                 opts.buffer = bufnr
                 vim.keymap.set(mode, l, r, opts)
             end
-
-            -- Navigation
-            local next_gitsigns = require("nvim-next.integrations").gitsigns(git_signs)
-
-            map('n', ']h', function()
-                if vim.wo.diff then return ']h' end
-                vim.schedule(function() next_gitsigns.next_hunk() end)
-                return '<Ignore>'
-            end, { expr = true })
-
-            map('n', '[h', function()
-                if vim.wo.diff then return '[h' end
-                vim.schedule(function() next_gitsigns.prev_hunk() end)
-                return '<Ignore>'
-            end, { expr = true })
 
             -- Actions
             map('n', '<leader>hs', function() git_signs.stage_hunk() end)
@@ -63,9 +48,25 @@ local gitsigns_config = function()
             map({ 'o', 'x' }, 'ih', '<cmd><C-U>Gitsigns select_hunk<CR>')
         end
     })
+
+    -- Hunk navigation (repeatable with ; and ,). Set globally, so it also works
+    -- in diff windows that gitsigns does not attach to (e.g. fugitive buffers).
+    local repeat_move = require("nvim-treesitter-textobjects.repeatable_move")
+    local hunk_move = repeat_move.make_repeatable_move(function(opts)
+        if vim.wo.diff then
+            vim.cmd.normal({ vim.v.count1 .. (opts.forward and "]c" or "[c"), bang = true })
+        else
+            require("gitsigns").nav_hunk(opts.forward and "next" or "prev", { count = vim.v.count1 })
+        end
+    end)
+    vim.keymap.set("n", "]c", function() hunk_move({ forward = true }) end, { desc = "Next code hunk" })
+    vim.keymap.set("n", "[c", function() hunk_move({ forward = false }) end, { desc = "Previous code hunk" })
 end
 
 return {
     "lewis6991/gitsigns.nvim",
+    dependencies = {
+        "nvim-treesitter/nvim-treesitter-textobjects",
+    },
     config = gitsigns_config,
 }

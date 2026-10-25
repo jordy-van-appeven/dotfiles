@@ -15,10 +15,13 @@ local config_function = function()
             -- Using cmd below, as 'Lazy' plugin api is not working
             vim.cmd("Lazy reload cmake-tools.nvim cmake-gtest.nvim")
             vim.cmd("CMakeSelectCwd " .. metadata.path)
-            vim.cmd("LspRestart")
+            if #vim.lsp.get_clients({ bufnr = 0 }) > 0 then
+                vim.cmd("lsp restart")
+            end
         elseif operation == worktree.Operations.Create then
             vim.cmd("!git -C " .. metadata.path .. " submodule update --init --recursive")
         end
+        require("core.autocmd").setup_cmake_presets()
     end)
 end
 
